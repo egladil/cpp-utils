@@ -1,11 +1,14 @@
 #pragma once
 
+#include <span>
 #include <stdint.h>
 #include <string_view>
 
 namespace hash {
 namespace detail {
-template <typename> struct Fnv1Constants { static_assert(false, "Only 32 and 64 bit unsigned integer supported"); };
+template <typename> struct Fnv1Constants {
+    static_assert(false, "Only 32 and 64 bit unsigned integer supported");
+};
 
 template <> struct Fnv1Constants<uint32_t> {
     static constexpr uint32_t Prime = 0x01000193ul;
@@ -25,11 +28,23 @@ template <typename T, typename TBegin, typename TEnd> constexpr T fnv1a(const TB
 
     for (auto iterator = begin; iterator != end; ++iterator) {
         uint8_t byte = static_cast<uint8_t>(*iterator);
-        hash ^= static_cast<uint64_t>(byte);
+        hash ^= static_cast<T>(byte);
         hash *= detail::Fnv1Constants<T>::Prime;
     }
 
     return hash;
+}
+
+template <typename T> constexpr T fnv1a(const std::span<const std::byte>& span) {
+    return fnv1a<T>(span.begin(), span.end());
+}
+
+template <typename T> constexpr T fnv1a(const std::span<const uint8_t>& span) {
+    return fnv1a<T>(span.begin(), span.end());
+}
+
+template <typename T> constexpr T fnv1a(const std::span<const int8_t>& span) {
+    return fnv1a<T>(span.begin(), span.end());
 }
 
 template <typename T> constexpr T fnv1a(const std::string_view& stringView) {

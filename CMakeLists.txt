@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 include(CMakeDependentOption)
+include(CMakeDetermineCXXCompiler)
 
 OPTION(CPPUTILS_HASH "Build hash library" ON)
 OPTION(CPPUTILS_MATH "Build math library" ON)

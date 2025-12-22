@@ -1,11 +1,14 @@
 
 #include <iterator>
+#include <span>
 #include <stdint.h>
 #include <string_view>
 
 namespace hash {
 namespace detail {
-template <typename> struct MurmurConstants { static_assert(false, "Only 32 and 64 bit unsigned integer supported"); };
+template <typename> struct MurmurConstants {
+    static_assert(false, "Only 32 and 64 bit unsigned integer supported");
+};
 
 template <> struct MurmurConstants<uint32_t> {
     static constexpr int8_t MixShiftA = 16;
@@ -30,9 +33,9 @@ template <> struct MurmurConstants<uint64_t> {
 
     static constexpr int8_t Rotate1 = 31;
     static constexpr int8_t Rotate2 = 27;
-    static constexpr uint32_t Constant1 = 0x87c37b91114253d5ull;
-    static constexpr uint32_t Constant2 = 0x4cf5ad432745937full;
-    static constexpr uint32_t Constant3 = 0x52dce729ull;
+    static constexpr uint64_t Constant1 = 0x87c37b91114253d5ull;
+    static constexpr uint64_t Constant2 = 0x4cf5ad432745937full;
+    static constexpr uint64_t Constant3 = 0x52dce729ull;
 };
 
 template <typename T> constexpr T rotl(T value, int8_t count) {
@@ -100,6 +103,18 @@ constexpr T murmurHash3(const TBegin& begin, const TEnd& end, T seed = 0) {
     hash = detail::fmix(hash);
 
     return hash;
+}
+
+template <typename T> constexpr T murmurHash3(const std::span<const std::byte>& span, T seed = 0) {
+    return murmurHash3<T>(span.begin(), span.end(), seed);
+}
+
+template <typename T> constexpr T murmurHash3(const std::span<const uint8_t>& span, T seed = 0) {
+    return murmurHash3<T>(span.begin(), span.end(), seed);
+}
+
+template <typename T> constexpr T murmurHash3(const std::span<const int8_t>& span, T seed = 0) {
+    return murmurHash3<T>(span.begin(), span.end(), seed);
 }
 
 inline constexpr uint32_t murmurHash3(const std::string_view& stringView, const uint32_t seed = 0) {
