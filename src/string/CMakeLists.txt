@@ -2,6 +2,8 @@
 set(HEADER_FILES
 	include/inline_string.h
     include/string_util.h
+    include/format_util.h
+    include/null_terminated_string.h
 )
 
 add_library("string" INTERFACE)
