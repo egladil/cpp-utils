@@ -82,6 +82,10 @@ if(CPPUTILS_TESTS AND CPPUTILS_SQWRAP)
 	add_subdirectory("test/sqwrap")
 endif()
 
+if(CPPUTILS_BENCHMARKS AND CPPUTILS_HASH)
+	add_subdirectory("benchmark/hash")
+endif()
+
 if(CPPUTILS_TESTS)
 	putCatch2InFolder()
 endif()
