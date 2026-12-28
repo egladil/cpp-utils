@@ -17,6 +17,7 @@ CMAKE_DEPENDENT_OPTION(CPPUTILS_JWRAP "Build jwrap library" OFF "CPPUTILS_STRING
 CMAKE_DEPENDENT_OPTION(CPPUTILS_SQWRAP "Build sqwrap library" OFF "CPPUTILS_STRING" OFF)
 OPTION(CPPUTILS_ALL "Build all libraries" OFF)
 OPTION(CPPUTILS_TESTS "Build unit tests" OFF)
+OPTION(CPPUTILS_BENCHMARKS "Build benchmarks" OFF)
 
 if(CPPUTILS_ALL)
 	set(CPPUTILS_HASH ON)
@@ -29,6 +30,10 @@ endif()
 
 if(CPPUTILS_TESTS)
 	include("cmake/catch2.cmake")
+endif()
+
+if(CPPUTILS_BENCHMARKS)
+	include("cmake/benchmark.cmake")
 endif()
 
 if(CPPUTILS_STRING)
@@ -79,4 +84,8 @@ endif()
 
 if(CPPUTILS_TESTS)
 	putCatch2InFolder()
+endif()
+
+if(CPPUTILS_BENCHMARKS)
+	putBenchmarkInFolder()
 endif()
