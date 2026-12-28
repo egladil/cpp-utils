@@ -86,6 +86,10 @@ if(CPPUTILS_BENCHMARKS AND CPPUTILS_HASH)
 	add_subdirectory("benchmark/hash")
 endif()
 
+if(CPPUTILS_BENCHMARKS AND CPPUTILS_MATH)
+	add_subdirectory("benchmark/math")
+endif()
+
 if(CPPUTILS_TESTS)
 	putCatch2InFolder()
 endif()
