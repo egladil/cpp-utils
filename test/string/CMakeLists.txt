@@ -2,6 +2,7 @@
 set(SOURCE_FILES
 	format.cpp
 	inline_string.cpp
+	string_util.cpp
 )
 
 set(HEADER_FILES

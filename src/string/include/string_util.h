@@ -84,7 +84,7 @@ template <size_t Alloc> constexpr auto toUpperSnakeCase(const InlineString<Alloc
 }
 
 template <size_t Alloc> constexpr auto toLowerSnakeCase(const InlineString<Alloc>& string) {
-    return detail::toSnakeCase(string, &std::forward<InlineString<Alloc>::value_type>);
+    return detail::toSnakeCase(string, [](typename InlineString<Alloc>::value_type character) { return character; });
 }
 
 template <size_t Alloc> constexpr auto toPascalCase(const InlineString<Alloc>& string) {
