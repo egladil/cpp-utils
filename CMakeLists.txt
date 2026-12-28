@@ -94,6 +94,10 @@ if(CPPUTILS_BENCHMARKS AND CPPUTILS_MATH)
 	add_subdirectory("benchmark/math")
 endif()
 
+if(CPPUTILS_BENCHMARKS AND CPPUTILS_STRING)
+	add_subdirectory("benchmark/string")
+endif()
+
 if(CPPUTILS_TESTS)
 	putCatch2InFolder()
 endif()
