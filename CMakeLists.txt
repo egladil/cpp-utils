@@ -86,6 +86,10 @@ if(CPPUTILS_BENCHMARKS AND CPPUTILS_HASH)
 	add_subdirectory("benchmark/hash")
 endif()
 
+if(CPPUTILS_BENCHMARKS AND CPPUTILS_MEMORY)
+	add_subdirectory("benchmark/memory")
+endif()
+
 if(CPPUTILS_BENCHMARKS AND CPPUTILS_MATH)
 	add_subdirectory("benchmark/math")
 endif()
