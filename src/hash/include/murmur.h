@@ -1,4 +1,6 @@
 
+#pragma once
+
 #include <iterator>
 #include <span>
 #include <stdint.h>
