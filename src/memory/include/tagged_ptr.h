@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <compare>
+#include <cstddef>
 #include <memory>
 #include <stdint.h>
 
@@ -84,8 +85,12 @@ template <typename T, size_t TopBits = 8, size_t Align = alignof(T)> class Tagge
         return lhs.get() <=> rhs.get();
     }
 
-    friend std::weak_ordering operator<=>(const TaggedPtr& lhs, nullptr_t) noexcept { return lhs.get() <=> nullptr; }
-    friend std::weak_ordering operator<=>(nullptr_t, const TaggedPtr& rhs) noexcept { return nullptr <=> rhs.get(); }
+    friend std::weak_ordering operator<=>(const TaggedPtr& lhs, std::nullptr_t) noexcept {
+        return lhs.get() <=> nullptr;
+    }
+    friend std::weak_ordering operator<=>(std::nullptr_t, const TaggedPtr& rhs) noexcept {
+        return nullptr <=> rhs.get();
+    }
 
     friend std::weak_ordering operator<=>(const TaggedPtr& lhs, const T* rhs) noexcept { return lhs.get() <=> rhs; }
     friend std::weak_ordering operator<=>(const T* lhs, const TaggedPtr& rhs) noexcept { return lhs <=> rhs.get(); }
@@ -136,7 +141,7 @@ template <typename T, typename Deleter = std::default_delete<T>, size_t TopBits 
 
   public:
     constexpr TaggedUniquePtr() noexcept = default;
-    constexpr TaggedUniquePtr(nullptr_t) noexcept {}
+    constexpr TaggedUniquePtr(std::nullptr_t) noexcept {}
     explicit TaggedUniquePtr(pointer p) noexcept : ptr(p) {}
     TaggedUniquePtr(const TaggedUniquePtr&) = delete;
     template <typename T2> TaggedUniquePtr(TaggedUniquePtr<T2>&& o) noexcept { *this = std::move(o); }
@@ -146,7 +151,7 @@ template <typename T, typename Deleter = std::default_delete<T>, size_t TopBits 
 
     TaggedUniquePtr& operator=(const TaggedUniquePtr&) = delete;
 
-    TaggedUniquePtr& operator=(nullptr_t) noexcept {
+    TaggedUniquePtr& operator=(std::nullptr_t) noexcept {
         reset();
         return *this;
     }
@@ -193,8 +198,12 @@ template <typename T, typename Deleter = std::default_delete<T>, size_t TopBits 
     T* operator->() const noexcept { return ptr; }
 
     friend std::weak_ordering operator<=>(const TaggedUniquePtr& lhs, const TaggedUniquePtr& rhs) noexcept = default;
-    friend std::weak_ordering operator<=>(const TaggedUniquePtr& lhs, nullptr_t) noexcept { return lhs <=> nullptr; }
-    friend std::weak_ordering operator<=>(nullptr_t, const TaggedUniquePtr& rhs) noexcept { return nullptr <=> rhs; }
+    friend std::weak_ordering operator<=>(const TaggedUniquePtr& lhs, std::nullptr_t) noexcept {
+        return lhs <=> nullptr;
+    }
+    friend std::weak_ordering operator<=>(std::nullptr_t, const TaggedUniquePtr& rhs) noexcept {
+        return nullptr <=> rhs;
+    }
 
     uintptr_t tag() const noexcept { return ptr.tag(); }
     TagRef tag() noexcept { return ptr.tag(); }
