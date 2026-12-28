@@ -86,10 +86,10 @@ template <typename T, size_t TopBits = 8, size_t Align = alignof(T)> class Tagge
     }
 
     friend std::weak_ordering operator<=>(const TaggedPtr& lhs, std::nullptr_t) noexcept {
-        return lhs.get() <=> nullptr;
+        return lhs.get() <=> static_cast<T*>(nullptr);
     }
     friend std::weak_ordering operator<=>(std::nullptr_t, const TaggedPtr& rhs) noexcept {
-        return nullptr <=> rhs.get();
+        return static_cast<T*>(nullptr) <=> rhs.get();
     }
 
     friend std::weak_ordering operator<=>(const TaggedPtr& lhs, const T* rhs) noexcept { return lhs.get() <=> rhs; }
