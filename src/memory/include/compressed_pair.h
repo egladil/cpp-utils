@@ -120,6 +120,7 @@ template <typename T1, typename T2> class CompressedPair : private detail::Compr
         if constexpr (!std::is_empty_v<T2>) {
             TBase::second_ = o.second_;
         }
+        return *this;
     }
 
     template <typename = void>
@@ -131,6 +132,7 @@ template <typename T1, typename T2> class CompressedPair : private detail::Compr
         if constexpr (!std::is_empty_v<T2>) {
             TBase::second_ = std::move(o.second_);
         }
+        return *this;
     }
 
     using TBase::first;
