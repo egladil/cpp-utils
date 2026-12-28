@@ -31,6 +31,10 @@ if(CPPUTILS_TESTS)
 	include("cmake/catch2.cmake")
 endif()
 
+if(CPPUTILS_STRING)
+	include("cmake/fmt.cmake")
+endif()
+
 if(CPPUTILS_SQWRAP)
 	include("cmake/squirrel.cmake")
 endif()

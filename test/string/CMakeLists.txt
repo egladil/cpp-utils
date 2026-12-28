@@ -1,5 +1,6 @@
 
 set(SOURCE_FILES
+	format.cpp
 	inline_string.cpp
 )
 

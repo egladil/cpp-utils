@@ -23,20 +23,6 @@ set(HEADER_FILES
 	include/sqwrap/wrappers.inl
 )
 
-if(NOT TARGET fmt::fmt)
-	find_package(fmt CONFIG QUIET)
-	if(NOT fmt_FOUND)
-		include(FetchContent)
-		FetchContent_Declare(
-			fmt
-			GIT_REPOSITORY https://github.com/fmtlib/fmt
-			GIT_TAG        11.2.0
-			GIT_SHALLOW    ON
-		)
-		FetchContent_MakeAvailable(fmt)
-	endif()
-endif()
-
 add_library(sqwrap ${SOURCE_FILES} ${HEADER_FILES})
 target_compile_features(sqwrap PUBLIC cxx_std_23)
 target_include_directories(sqwrap PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include/")
