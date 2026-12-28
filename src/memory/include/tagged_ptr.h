@@ -199,10 +199,10 @@ template <typename T, typename Deleter = std::default_delete<T>, size_t TopBits 
 
     friend std::weak_ordering operator<=>(const TaggedUniquePtr& lhs, const TaggedUniquePtr& rhs) noexcept = default;
     friend std::weak_ordering operator<=>(const TaggedUniquePtr& lhs, std::nullptr_t) noexcept {
-        return lhs <=> nullptr;
+        return lhs.ptr <=> nullptr;
     }
     friend std::weak_ordering operator<=>(std::nullptr_t, const TaggedUniquePtr& rhs) noexcept {
-        return nullptr <=> rhs;
+        return nullptr <=> rhs.ptr;
     }
 
     uintptr_t tag() const noexcept { return ptr.tag(); }
