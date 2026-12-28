@@ -12,7 +12,11 @@ inline fmt::memory_buffer formatVPrintF(const char* format, va_list args) {
     buf.resize(buf.capacity());
 
     while (true) {
-        int32_t size = vsnprintf(buf.data(), buf.size(), format, args);
+        va_list copy;
+        va_copy(copy, args);
+        int32_t size = vsnprintf(buf.data(), buf.size(), format, copy);
+        va_end(copy);
+
         if (size < 0) {
             buf.resize(0);
             return buf;

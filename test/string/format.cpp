@@ -10,6 +10,13 @@ TEST_CASE("Short output", "[formatPrintF]") {
     REQUIRE(std::string_view(buffer.data(), buffer.size()) == "test 1234");
 }
 
+TEST_CASE("Output larger than the inline buffer", "[formatPrintF]") {
+    const std::string argument(1000, 'a');
+    const auto buffer = str::formatPrintF("%s %d", argument.c_str(), 1234);
+
+    REQUIRE(std::string_view(buffer.data(), buffer.size()) == argument + " 1234");
+}
+
 TEST_CASE("Copy when needed", "[NullTerminatedString]") {
     const std::string source("test1234");
 
