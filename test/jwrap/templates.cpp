@@ -4,6 +4,7 @@
 
 #include <stdint.h>
 #include <string>
+#include <utility>
 
 void initJVM();
 
@@ -63,4 +64,32 @@ TEST_CASE("TypedArray elements", "[JWrap]") {
     array.fill(5);
     REQUIRE(static_cast<int32_t>(array[0]) == 5);
     REQUIRE(static_cast<int32_t>(array[2]) == 5);
+}
+
+TEST_CASE("TypedArray range-for", "[JWrap]") {
+    initJVM();
+
+    jwrap::TypedArray<int32_t> array({1, 2, 3});
+
+    int32_t sum = 0;
+    for (int32_t value : array) {
+        sum += value;
+    }
+    REQUIRE(sum == 6);
+
+    sum = 0;
+    for (int32_t value : std::as_const(array)) {
+        sum += value;
+    }
+    REQUIRE(sum == 6);
+}
+
+TEST_CASE("Object array fill", "[JWrap]") {
+    initJVM();
+
+    jwrap::TypedArray<JString> array(size_t(2));
+    array.fill(JString(jwrap::Object(std::string_view("a"))));
+
+    REQUIRE(static_cast<JString>(array[0]).toString() == "a");
+    REQUIRE(static_cast<JString>(array[1]).toString() == "a");
 }

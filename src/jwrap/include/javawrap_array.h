@@ -123,7 +123,7 @@ template <typename TArray> class ArrayIterator {
         return *this;
     }
 
-    inline reference operator*() const { return *this[0]; }
+    inline reference operator*() const { return (*this)[0]; }
     /*
     inline auto operator->() const {
         return (**this).operator->();
@@ -204,7 +204,7 @@ template <typename TArray> class ArrayConstIterator {
         return *this;
     }
 
-    inline const_reference operator*() const { return *this[0]; }
+    inline const_reference operator*() const { return (*this)[0]; }
     /*
     inline auto operator->() const {
         return (**this).operator->();
@@ -357,7 +357,7 @@ template <typename T, typename TDerived, typename ClassId> class ArrayBase : pub
     size_t capacity() const { return _size; }
 
     void fill(const value_type& value) {
-        for (auto& element : *this) {
+        for (auto&& element : *this) {
             element = value;
         }
     }
