@@ -25,7 +25,7 @@ template <typename T> class Iterator : public TypedObject<decltype("java.util.It
     template <typename T2> explicit Iterator(const T2& object) : TypedObject(object) {}
 
     Iterator& operator=(const Iterator& other) {
-        TypedObject::operator=(std::static_cast<const TypedObject&>(other));
+        TypedObject::operator=(static_cast<const TypedObject&>(other));
         return *this;
     }
 
@@ -111,7 +111,8 @@ template <typename TList> class IteratorWrapper {
     }
 
   public:
-    explicit IteratorWrapper(const EndTag&) : atEnd(true) {}
+    explicit IteratorWrapper(const EndTag&)
+        : atEnd(true), iterator(TypedObject<decltype("java.util.Iterator"_class)>()) {}
 
     explicit IteratorWrapper(const Iterator<value_type>& iterator) : iterator(iterator) { advance(); }
 
@@ -148,7 +149,7 @@ template <typename TDerived, typename T> class IterableOperations {
 
     // Java
     Iterator<value_type> getIterator() const {
-        return static_cast<const TDerived&>(*this).template invoke<Iterator>("iterator");
+        return static_cast<const TDerived&>(*this).template invoke<Iterator<value_type>>("iterator");
     }
 
     // C++
@@ -156,8 +157,8 @@ template <typename TDerived, typename T> class IterableOperations {
     const_iterator begin() const { return const_iterator(getIterator()); }
     const_iterator cbegin() const { return begin(); }
 
-    iterator end() { return iterator(iterator::EndTag()); }
-    const_iterator end() const { return const_iterator(const_iterator::EndTag()); }
+    iterator end() { return iterator(typename iterator::EndTag()); }
+    const_iterator end() const { return const_iterator(typename const_iterator::EndTag()); }
     const_iterator cend() const { return end(); }
 };
 
@@ -199,13 +200,15 @@ template <typename TDerived, typename T> class ListOperations : public Collectio
     using typename CollectionOperations<TDerived, T>::iterator;
     using typename CollectionOperations<TDerived, T>::const_iterator;
 
+    using CollectionOperations<TDerived, T>::size;
+
     using reference = ListElement<TDerived>;
     using const_reference = const ListElement<TDerived>;
 
     // Java
     using CollectionOperations<TDerived, T>::add;
     void add(int32_t index, const value_type& value) {
-        static_cast<TDerived&>(*this).template invoke<void>("add"(index, java_cast<detail::JavaLangObject>(value)));
+        static_cast<TDerived&>(*this).template invoke<void>("add", index, java_cast<detail::JavaLangObject>(value));
     }
     value_type get(int32_t index) const {
         return static_cast<value_type>(
@@ -255,14 +258,14 @@ template <typename TDerived, typename T> class ListOperations : public Collectio
 
     void resize(size_type count) { resize(count, value_type()); }
     void resize(size_type count, const value_type& value) {
-        size_type size = size();
+        size_type current = size();
 
-        for (; size < count; size++) {
+        for (; current < count; current++) {
             add(value);
         }
 
-        for (; size > count; size--) {
-            remove((int32_t)size - 1);
+        for (; current > count; current--) {
+            remove((int32_t)current - 1);
         }
     }
 
@@ -298,7 +301,7 @@ class Iterable : public TypedObject<decltype("java.util.Iterable"_class)>,
     template <typename T2> explicit Iterable(const T2& object) : TypedObject(object) {}
 
     Iterable& operator=(const Iterable& other) {
-        TypedObject::operator=(std::static_cast<const TypedObject&>(other));
+        TypedObject::operator=(static_cast<const TypedObject&>(other));
         return *this;
     }
 
@@ -335,7 +338,7 @@ class Collection : public TypedObject<decltype("java.util.Collection"_class)>,
     template <typename T2> explicit Collection(const T2& object) : TypedObject(object) {}
 
     Collection& operator=(const Collection& other) {
-        TypedObject::operator=(std::static_cast<const TypedObject&>(other));
+        TypedObject::operator=(static_cast<const TypedObject&>(other));
         return *this;
     }
 
@@ -358,6 +361,11 @@ class Collection : public TypedObject<decltype("java.util.Collection"_class)>,
 template <typename T>
 class List : public TypedObject<decltype("java.util.List"_class)>, public detail::ListOperations<List<T>, T> {
   public:
+    using TypedObject<decltype("java.util.List"_class)>::get;
+    using detail::ListOperations<List<T>, T>::get;
+    using TypedObject<decltype("java.util.List"_class)>::set;
+    using detail::ListOperations<List<T>, T>::set;
+
     constexpr List() noexcept = default;
 
     List(const List& object) : TypedObject(static_cast<const TypedObject&>(object)) {}
