@@ -301,49 +301,49 @@ template <> bool Object::invokeInternal<bool>(jmethodID method, const value_t* a
 
 template <> uint8_t Object::invokeInternal<uint8_t>(jmethodID method, const value_t* args) const {
     nullCheck();
-    uint8_t result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    uint8_t result = getEnv()->CallByteMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }
 
 template <> uint16_t Object::invokeInternal<uint16_t>(jmethodID method, const value_t* args) const {
     nullCheck();
-    uint16_t result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    uint16_t result = getEnv()->CallCharMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }
 
 template <> int16_t Object::invokeInternal<int16_t>(jmethodID method, const value_t* args) const {
     nullCheck();
-    int16_t result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    int16_t result = getEnv()->CallShortMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }
 
 template <> int32_t Object::invokeInternal<int32_t>(jmethodID method, const value_t* args) const {
     nullCheck();
-    int32_t result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    int32_t result = getEnv()->CallIntMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }
 
 template <> int64_t Object::invokeInternal<int64_t>(jmethodID method, const value_t* args) const {
     nullCheck();
-    int64_t result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    int64_t result = getEnv()->CallLongMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }
 
 template <> float Object::invokeInternal<float>(jmethodID method, const value_t* args) const {
     nullCheck();
-    float result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    float result = getEnv()->CallFloatMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }
 
 template <> double Object::invokeInternal<double>(jmethodID method, const value_t* args) const {
     nullCheck();
-    double result = getEnv()->CallBooleanMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
+    double result = getEnv()->CallDoubleMethodA(handle, method, reinterpret_cast<const jvalue*>(args));
     handleJniException("invoke");
     return result;
 }

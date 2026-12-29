@@ -2,6 +2,7 @@
 set(SOURCE_FILES
 	javawrap.cpp
 	templates.cpp
+	invoke.cpp
 )
 
 set(HEADER_FILES
