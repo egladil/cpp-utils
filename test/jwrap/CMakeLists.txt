@@ -1,6 +1,7 @@
 
 set(SOURCE_FILES
 	javawrap.cpp
+	templates.cpp
 )
 
 set(HEADER_FILES

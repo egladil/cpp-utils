@@ -2,6 +2,10 @@
 
 #include "javawrap.h"
 
+#include <algorithm>
+#include <initializer_list>
+#include <iterator>
+
 namespace jwrap {
 
 namespace detail {
@@ -137,13 +141,13 @@ template <typename TArray> class ArrayIterator {
         return *this;
     }
 
-    inline ArrayIterator operator++(int) const {
+    inline ArrayIterator operator++(int) {
         ArrayIterator tmp(*this);
         ++index;
         return tmp;
     }
 
-    inline ArrayIterator operator--(int) const {
+    inline ArrayIterator operator--(int) {
         ArrayIterator tmp(*this);
         --index;
         return tmp;
@@ -218,13 +222,13 @@ template <typename TArray> class ArrayConstIterator {
         return *this;
     }
 
-    inline ArrayConstIterator operator++(int) const {
+    inline ArrayConstIterator operator++(int) {
         ArrayConstIterator tmp(*this);
         ++index;
         return tmp;
     }
 
-    inline ArrayConstIterator operator--(int) const {
+    inline ArrayConstIterator operator--(int) {
         ArrayConstIterator tmp(*this);
         --index;
         return tmp;
@@ -300,22 +304,22 @@ template <typename T, typename TDerived, typename ClassId> class ArrayBase : pub
     template <typename T2> explicit ArrayBase(const T2& object) : TypedObject<ClassId>(object) {}
 
     TDerived& operator=(const TDerived& other) {
-        TypedObject::operator=(other);
+        TypedObject<ClassId>::operator=(other);
         return static_cast<TDerived&>(*this);
     }
 
     TDerived& operator=(TDerived&& other) {
-        TypedObject::operator=(std::forward<TypedObject>(other));
+        TypedObject<ClassId>::operator=(std::forward<TypedObject<ClassId>>(other));
         return static_cast<TDerived&>(*this);
     }
 
     template <typename T2> TDerived& operator=(const T2& other) {
-        TypedObject::operator=(other);
+        TypedObject<ClassId>::operator=(other);
         return static_cast<TDerived&>(*this);
     }
 
     template <typename T2> TDerived& operator=(T2&& other) {
-        TypedObject::operator=(std::forward<T2>(other));
+        TypedObject<ClassId>::operator=(std::forward<T2>(other));
         return static_cast<TDerived&>(*this);
     }
 

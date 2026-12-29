@@ -1,10 +1,13 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include "inline_string.h"
@@ -206,11 +209,11 @@ template <typename... TArgs> class Arguments {
     }
 
     template <typename T = void, typename... TMoreArgs> void destroyArguments(size_t i) {
-        destroyTempValue<T>(values[i]);
-        destroyArguments<TMoreArgs...>(i + 1);
+        if constexpr (!std::is_void_v<T>) {
+            destroyTempValue<T>(values[i]);
+            destroyArguments<TMoreArgs...>(i + 1);
+        }
     }
-
-    template <> void destroyArguments<void>(size_t) {}
 
   public:
     Arguments(const TArgs&... args) { gatherArguments(0, args...); }
@@ -256,62 +259,16 @@ template <typename T> class FieldId {
 };
 
 namespace detail {
-
-template <typename T> class FieldAccess {
-  private:
-    const Object& obj;
-    FieldId<T> fieldId;
-
-  public:
-    using value_type = T;
-    using pointer = value_type*;
-    using const_pointer = const value_type*;
-    using reference = value_type&;
-    using const_reference = const value_type&;
-
-    FieldAccess(const Object& obj, FieldId<T> fieldId) : obj(obj), fieldId(fieldId) {}
-
-    operator value_type() const { return obj.get<T>(fieldId); }
-
-    FieldAccess& operator=(const_reference value) {
-        obj.set<T>(fieldId, value);
-        return *this;
-    }
-};
+template <typename T> class FieldAccess;
 } // namespace detail
 
 class Object {
   protected:
     jobject handle = nullptr;
 
-    template <typename TReturn> TReturn invokeInternal(jmethodID method, const value_t* args) const {
-        return static_cast<TReturn>(invokeInternal<Object>(method, args));
-    }
+    template <typename TReturn> TReturn invokeInternal(jmethodID method, const value_t* args) const;
 
-    template <> void invokeInternal<void>(jmethodID method, const value_t* args) const;
-    template <> bool invokeInternal<bool>(jmethodID method, const value_t* args) const;
-    template <> uint8_t invokeInternal<uint8_t>(jmethodID method, const value_t* args) const;
-    template <> uint16_t invokeInternal<uint16_t>(jmethodID method, const value_t* args) const;
-    template <> int16_t invokeInternal<int16_t>(jmethodID method, const value_t* args) const;
-    template <> int32_t invokeInternal<int32_t>(jmethodID method, const value_t* args) const;
-    template <> int64_t invokeInternal<int64_t>(jmethodID method, const value_t* args) const;
-    template <> float invokeInternal<float>(jmethodID method, const value_t* args) const;
-    template <> double invokeInternal<double>(jmethodID method, const value_t* args) const;
-    template <> std::string invokeInternal<std::string>(jmethodID method, const value_t* args) const;
-    template <> Object invokeInternal<Object>(jmethodID method, const value_t* args) const;
-
-    template <typename T> T getInternal(jfieldID field) const { return static_cast<T>(getInternal<Object>(field)); }
-
-    template <> bool getInternal<bool>(jfieldID field) const;
-    template <> uint8_t getInternal<uint8_t>(jfieldID field) const;
-    template <> uint16_t getInternal<uint16_t>(jfieldID field) const;
-    template <> int16_t getInternal<int16_t>(jfieldID field) const;
-    template <> int32_t getInternal<int32_t>(jfieldID field) const;
-    template <> int64_t getInternal<int64_t>(jfieldID field) const;
-    template <> float getInternal<float>(jfieldID field) const;
-    template <> double getInternal<double>(jfieldID field) const;
-    template <> std::string getInternal<std::string>(jfieldID field) const;
-    template <> Object getInternal<Object>(jfieldID field) const;
+    template <typename T> T getInternal(jfieldID field) const;
 
     void setInternal(jfieldID field, bool value) const;
     void setInternal(jfieldID field, uint8_t value) const;
@@ -361,8 +318,8 @@ class Object {
     bool operator==(const Object& other) const;
     bool operator!=(const Object& other) const { return !operator==(other); }
 
-    bool operator==(nullptr_t) const;
-    bool operator!=(nullptr_t) const { return !operator==(nullptr); }
+    bool operator==(std::nullptr_t) const;
+    bool operator!=(std::nullptr_t) const { return !operator==(nullptr); }
 
     explicit operator jobject() const { return handle; }
 
@@ -375,10 +332,7 @@ class Object {
     }
 
     template <typename TReturn, typename... TArgs>
-    TReturn invoke(const std::string_view& method, const TArgs&... args) const {
-        auto methodId = getClass().getMethod<TReturn, TArgs...>(method);
-        return invoke<TReturn, TArgs...>(methodId, args...);
-    }
+    TReturn invoke(const std::string_view& method, const TArgs&... args) const;
 
     template <typename TReturn, typename... TArgs> auto operator->*(MethodId<TReturn, TArgs...> methodId) {
         return [this, methodId](const TArgs&... args) { return invoke<TReturn, TArgs...>(methodId, args...); };
@@ -388,15 +342,9 @@ class Object {
 
     template <typename T> void set(FieldId<T> fieldId, const T& value) const { setInternal(fieldId, value); }
 
-    template <typename T> T get(const std::string_view& field) const {
-        auto fieldId = getClass().getField<T>(field);
-        return get<T>(fieldId);
-    }
+    template <typename T> T get(const std::string_view& field) const;
 
-    template <typename T> void set(const std::string_view& field, const T& value) const {
-        auto fieldId = getClass().getField<T>(field);
-        set<T>(fieldId, value);
-    }
+    template <typename T> void set(const std::string_view& field, const T& value) const;
 
     template <typename T> auto operator->*(FieldId<T> fieldId) { return detail::FieldAccess<T>(*this, fieldId); }
 
@@ -404,6 +352,62 @@ class Object {
     int32_t hashCode() const;
     std::string toString() const;
 };
+
+template <> void Object::invokeInternal<void>(jmethodID method, const value_t* args) const;
+template <> bool Object::invokeInternal<bool>(jmethodID method, const value_t* args) const;
+template <> uint8_t Object::invokeInternal<uint8_t>(jmethodID method, const value_t* args) const;
+template <> uint16_t Object::invokeInternal<uint16_t>(jmethodID method, const value_t* args) const;
+template <> int16_t Object::invokeInternal<int16_t>(jmethodID method, const value_t* args) const;
+template <> int32_t Object::invokeInternal<int32_t>(jmethodID method, const value_t* args) const;
+template <> int64_t Object::invokeInternal<int64_t>(jmethodID method, const value_t* args) const;
+template <> float Object::invokeInternal<float>(jmethodID method, const value_t* args) const;
+template <> double Object::invokeInternal<double>(jmethodID method, const value_t* args) const;
+template <> std::string Object::invokeInternal<std::string>(jmethodID method, const value_t* args) const;
+template <> Object Object::invokeInternal<Object>(jmethodID method, const value_t* args) const;
+
+template <typename TReturn> TReturn Object::invokeInternal(jmethodID method, const value_t* args) const {
+    return static_cast<TReturn>(invokeInternal<Object>(method, args));
+}
+
+template <> bool Object::getInternal<bool>(jfieldID field) const;
+template <> uint8_t Object::getInternal<uint8_t>(jfieldID field) const;
+template <> uint16_t Object::getInternal<uint16_t>(jfieldID field) const;
+template <> int16_t Object::getInternal<int16_t>(jfieldID field) const;
+template <> int32_t Object::getInternal<int32_t>(jfieldID field) const;
+template <> int64_t Object::getInternal<int64_t>(jfieldID field) const;
+template <> float Object::getInternal<float>(jfieldID field) const;
+template <> double Object::getInternal<double>(jfieldID field) const;
+template <> std::string Object::getInternal<std::string>(jfieldID field) const;
+template <> Object Object::getInternal<Object>(jfieldID field) const;
+
+template <typename T> T Object::getInternal(jfieldID field) const {
+    return static_cast<T>(getInternal<Object>(field));
+}
+
+namespace detail {
+
+template <typename T> class FieldAccess {
+  private:
+    const Object& obj;
+    FieldId<T> fieldId;
+
+  public:
+    using value_type = T;
+    using pointer = value_type*;
+    using const_pointer = const value_type*;
+    using reference = value_type&;
+    using const_reference = const value_type&;
+
+    FieldAccess(const Object& obj, FieldId<T> fieldId) : obj(obj), fieldId(fieldId) {}
+
+    operator value_type() const { return obj.get<T>(fieldId); }
+
+    FieldAccess& operator=(const_reference value) {
+        obj.set<T>(fieldId, value);
+        return *this;
+    }
+};
+} // namespace detail
 
 template <char... ClassName> class TypedObject<ClassId<ClassName...>> : public Object {
   public:
@@ -422,17 +426,7 @@ template <char... ClassName> class TypedObject<ClassId<ClassName...>> : public O
 
     template <typename T> explicit TypedObject(const T& object) : Object(object) { typeCheck(); }
 
-    void typeCheck() const {
-        if (*this == nullptr) {
-            return;
-        }
-
-        Class actual = getClass();
-        if (!clazz().isAssignableFrom(actual)) {
-            constexpr auto messageTail = OptimizedInlineString(" cannot be cast to " + classId::name);
-            throw CastException(actual.getName() + messageTail);
-        }
-    }
+    void typeCheck() const;
 
     TypedObject newLocalRef() const { return TypedObject(Object::newLocalRef()); }
     TypedObject newGlobalRef() const { return TypedObject(Object::newGlobalRef()); }
@@ -461,26 +455,18 @@ template <char... ClassName> class TypedObject<ClassId<ClassName...>> : public O
     }
 
     template <typename TReturn, typename... TArgs>
-    static TReturn invokeStatic(MethodId<TReturn, TArgs...> methodId, const TArgs&... args) {
-        return clazz().invokeStatic<TReturn, TArgs...>(methodId, args...);
-    }
+    static TReturn invokeStatic(MethodId<TReturn, TArgs...> methodId, const TArgs&... args);
 
     template <typename TReturn, typename... TArgs>
-    static TReturn invokeStatic(const std::string_view& method, const TArgs&... args) {
-        return clazz().invokeStatic<TReturn, TArgs...>(method, args...);
-    }
+    static TReturn invokeStatic(const std::string_view& method, const TArgs&... args);
 
-    template <typename T> static T getStatic(FieldId<T> fieldId) { return clazz().getStatic<T>(fieldId); }
+    template <typename T> static T getStatic(FieldId<T> fieldId);
 
-    template <typename T> static void setStatic(FieldId<T> fieldId, const T& value) {
-        clazz().setStatic<T>(fieldId, value);
-    }
+    template <typename T> static void setStatic(FieldId<T> fieldId, const T& value);
 
-    template <typename T> static T getStatic(const std::string_view& field) { return clazz().getStatic<T>(field); }
+    template <typename T> static T getStatic(const std::string_view& field);
 
-    template <typename T> static void setStatic(const std::string_view& field, const T& value) {
-        clazz().setStatic<T>(field, value);
-    }
+    template <typename T> static void setStatic(const std::string_view& field, const T& value);
 };
 
 class Class : public TypedObject<decltype("java.lang.Class"_class)> {
@@ -492,36 +478,9 @@ class Class : public TypedObject<decltype("java.lang.Class"_class)> {
 
     Object newInstanceInternal(jmethodID method, const value_t* args) const;
 
-    template <typename TReturn> TReturn invokeStaticInternal(jmethodID method, const value_t* args) const {
-        return static_cast<TReturn>(invokeStaticInternal<Object>(method, args));
-    }
+    template <typename TReturn> TReturn invokeStaticInternal(jmethodID method, const value_t* args) const;
 
-    template <> void invokeStaticInternal<void>(jmethodID method, const value_t* args) const;
-    template <> bool invokeStaticInternal<bool>(jmethodID method, const value_t* args) const;
-    template <> uint8_t invokeStaticInternal<uint8_t>(jmethodID method, const value_t* args) const;
-    template <> uint16_t invokeStaticInternal<uint16_t>(jmethodID method, const value_t* args) const;
-    template <> int16_t invokeStaticInternal<int16_t>(jmethodID method, const value_t* args) const;
-    template <> int32_t invokeStaticInternal<int32_t>(jmethodID method, const value_t* args) const;
-    template <> int64_t invokeStaticInternal<int64_t>(jmethodID method, const value_t* args) const;
-    template <> float invokeStaticInternal<float>(jmethodID method, const value_t* args) const;
-    template <> double invokeStaticInternal<double>(jmethodID method, const value_t* args) const;
-    template <> std::string invokeStaticInternal<std::string>(jmethodID method, const value_t* args) const;
-    template <> Object invokeStaticInternal<Object>(jmethodID method, const value_t* args) const;
-
-    template <typename T> T getStaticInternal(jfieldID field) const {
-        return static_cast<T>(getStaticInternal<Object>(field));
-    }
-
-    template <> bool getStaticInternal<bool>(jfieldID field) const;
-    template <> uint8_t getStaticInternal<uint8_t>(jfieldID field) const;
-    template <> uint16_t getStaticInternal<uint16_t>(jfieldID field) const;
-    template <> int16_t getStaticInternal<int16_t>(jfieldID field) const;
-    template <> int32_t getStaticInternal<int32_t>(jfieldID field) const;
-    template <> int64_t getStaticInternal<int64_t>(jfieldID field) const;
-    template <> float getStaticInternal<float>(jfieldID field) const;
-    template <> double getStaticInternal<double>(jfieldID field) const;
-    template <> std::string getStaticInternal<std::string>(jfieldID field) const;
-    template <> Object getStaticInternal<Object>(jfieldID field) const;
+    template <typename T> T getStaticInternal(jfieldID field) const;
 
     void setStaticInternal(jfieldID field, bool value) const;
     void setStaticInternal(jfieldID field, uint8_t value) const;
@@ -546,7 +505,7 @@ class Class : public TypedObject<decltype("java.lang.Class"_class)> {
     Class(const jclass& handle);
     Class(jclass&& handle);
 
-    template <typename T> explicit Class(const T& object) : TypeObject(object) {}
+    template <typename T> explicit Class(const T& object) : TypedObject(object) {}
 
     Class& operator=(const Class& other) {
         TypedObject::operator=(other);
@@ -630,6 +589,99 @@ class Class : public TypedObject<decltype("java.lang.Class"_class)> {
         setStatic<T>(fieldId, value);
     }
 };
+
+template <> void Class::invokeStaticInternal<void>(jmethodID method, const value_t* args) const;
+template <> bool Class::invokeStaticInternal<bool>(jmethodID method, const value_t* args) const;
+template <> uint8_t Class::invokeStaticInternal<uint8_t>(jmethodID method, const value_t* args) const;
+template <> uint16_t Class::invokeStaticInternal<uint16_t>(jmethodID method, const value_t* args) const;
+template <> int16_t Class::invokeStaticInternal<int16_t>(jmethodID method, const value_t* args) const;
+template <> int32_t Class::invokeStaticInternal<int32_t>(jmethodID method, const value_t* args) const;
+template <> int64_t Class::invokeStaticInternal<int64_t>(jmethodID method, const value_t* args) const;
+template <> float Class::invokeStaticInternal<float>(jmethodID method, const value_t* args) const;
+template <> double Class::invokeStaticInternal<double>(jmethodID method, const value_t* args) const;
+template <> std::string Class::invokeStaticInternal<std::string>(jmethodID method, const value_t* args) const;
+template <> Object Class::invokeStaticInternal<Object>(jmethodID method, const value_t* args) const;
+
+template <typename TReturn> TReturn Class::invokeStaticInternal(jmethodID method, const value_t* args) const {
+    return static_cast<TReturn>(invokeStaticInternal<Object>(method, args));
+}
+
+template <> bool Class::getStaticInternal<bool>(jfieldID field) const;
+template <> uint8_t Class::getStaticInternal<uint8_t>(jfieldID field) const;
+template <> uint16_t Class::getStaticInternal<uint16_t>(jfieldID field) const;
+template <> int16_t Class::getStaticInternal<int16_t>(jfieldID field) const;
+template <> int32_t Class::getStaticInternal<int32_t>(jfieldID field) const;
+template <> int64_t Class::getStaticInternal<int64_t>(jfieldID field) const;
+template <> float Class::getStaticInternal<float>(jfieldID field) const;
+template <> double Class::getStaticInternal<double>(jfieldID field) const;
+template <> std::string Class::getStaticInternal<std::string>(jfieldID field) const;
+template <> Object Class::getStaticInternal<Object>(jfieldID field) const;
+
+template <typename T> T Class::getStaticInternal(jfieldID field) const {
+    return static_cast<T>(getStaticInternal<Object>(field));
+}
+
+template <typename TReturn, typename... TArgs>
+TReturn Object::invoke(const std::string_view& method, const TArgs&... args) const {
+    auto methodId = getClass().getMethod<TReturn, TArgs...>(method);
+    return invoke<TReturn, TArgs...>(methodId, args...);
+}
+
+template <typename T> T Object::get(const std::string_view& field) const {
+    auto fieldId = getClass().getField<T>(field);
+    return get<T>(fieldId);
+}
+
+template <typename T> void Object::set(const std::string_view& field, const T& value) const {
+    auto fieldId = getClass().getField<T>(field);
+    set<T>(fieldId, value);
+}
+
+template <char... ClassName> void TypedObject<ClassId<ClassName...>>::typeCheck() const {
+    if (*this == nullptr) {
+        return;
+    }
+
+    Class actual = getClass();
+    if (!clazz().isAssignableFrom(actual)) {
+        constexpr auto messageTail = OptimizedInlineString(" cannot be cast to " + classId::name);
+        throw CastException(actual.getName() + messageTail);
+    }
+}
+
+template <char... ClassName>
+template <typename TReturn, typename... TArgs>
+TReturn TypedObject<ClassId<ClassName...>>::invokeStatic(MethodId<TReturn, TArgs...> methodId, const TArgs&... args) {
+    return clazz().invokeStatic<TReturn, TArgs...>(methodId, args...);
+}
+
+template <char... ClassName>
+template <typename TReturn, typename... TArgs>
+TReturn TypedObject<ClassId<ClassName...>>::invokeStatic(const std::string_view& method, const TArgs&... args) {
+    return clazz().invokeStatic<TReturn, TArgs...>(method, args...);
+}
+
+template <char... ClassName> template <typename T> T TypedObject<ClassId<ClassName...>>::getStatic(FieldId<T> fieldId) {
+    return clazz().getStatic<T>(fieldId);
+}
+
+template <char... ClassName>
+template <typename T>
+void TypedObject<ClassId<ClassName...>>::setStatic(FieldId<T> fieldId, const T& value) {
+    clazz().setStatic<T>(fieldId, value);
+}
+
+template <char... ClassName>
+template <typename T>
+T TypedObject<ClassId<ClassName...>>::getStatic(const std::string_view& field) {
+    return clazz().getStatic<T>(field);
+}
+
+template <char... ClassName>
+template <typename T>
+void TypedObject<ClassId<ClassName...>>::setStatic(const std::string_view& field, const T& value) {
+    clazz().setStatic<T>(field, value);
+}
 
 using Throwable = TypedObject<decltype("java.lang.Throwable"_class)>;
 

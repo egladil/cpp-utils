@@ -256,7 +256,7 @@ bool Object::operator==(const Object& other) const {
     return result;
 }
 
-bool Object::operator==(nullptr_t) const {
+bool Object::operator==(std::nullptr_t) const {
     if (handle == nullptr) {
         return true;
     }
@@ -776,10 +776,10 @@ class JNIEnvironment {
     JNIEnvironment& operator=(const JNIEnvironment&) = delete;
     JNIEnvironment& operator=(JNIEnvironment&&) = default;
 
-    friend bool operator==(const JNIEnvironment& lhs, nullptr_t) { return lhs.jniEnv == nullptr; }
-    friend bool operator!=(const JNIEnvironment& lhs, nullptr_t) { return lhs.jniEnv != nullptr; }
-    friend bool operator==(nullptr_t, const JNIEnvironment& rhs) { return rhs.jniEnv == nullptr; }
-    friend bool operator!=(nullptr_t, const JNIEnvironment& rhs) { return rhs.jniEnv != nullptr; }
+    friend bool operator==(const JNIEnvironment& lhs, std::nullptr_t) { return lhs.jniEnv == nullptr; }
+    friend bool operator!=(const JNIEnvironment& lhs, std::nullptr_t) { return lhs.jniEnv != nullptr; }
+    friend bool operator==(std::nullptr_t, const JNIEnvironment& rhs) { return rhs.jniEnv == nullptr; }
+    friend bool operator!=(std::nullptr_t, const JNIEnvironment& rhs) { return rhs.jniEnv != nullptr; }
 
     JNIEnv* operator*() const { return jniEnv; }
     JNIEnv* operator->() const { return jniEnv; }
