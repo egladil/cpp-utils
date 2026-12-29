@@ -98,6 +98,10 @@ if(CPPUTILS_BENCHMARKS AND CPPUTILS_STRING)
 	add_subdirectory("benchmark/string")
 endif()
 
+if(CPPUTILS_BENCHMARKS AND CPPUTILS_JWRAP)
+	add_subdirectory("benchmark/jwrap")
+endif()
+
 if(CPPUTILS_BENCHMARKS AND CPPUTILS_SQWRAP)
 	add_subdirectory("benchmark/sqwrap")
 endif()
