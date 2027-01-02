@@ -2,6 +2,8 @@ set(SOURCE_FILES
 	headers.cpp
 	cached_lookup.cpp
 	for_each.cpp
+	scoped_clear.cpp
+	scoped_restore.cpp
 )
 
 add_executable(util_test ${SOURCE_FILES})
