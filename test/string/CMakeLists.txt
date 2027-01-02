@@ -3,6 +3,7 @@ set(SOURCE_FILES
 	format.cpp
 	inline_string.cpp
 	string_util.cpp
+	temp_string_store.cpp
 )
 
 set(HEADER_FILES
