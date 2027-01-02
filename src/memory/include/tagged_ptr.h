@@ -3,6 +3,7 @@
 #include <bit>
 #include <compare>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <stdint.h>
 
@@ -210,3 +211,37 @@ template <typename T, typename Deleter = std::default_delete<T>, size_t TopBits 
 };
 
 } // namespace memory
+
+namespace std {
+
+/**
+ * @brief Hashes a TaggedPtr by the address it points to.
+ * @details Equal to std::hash<T*> of get().
+ * @attention The tag does not take part, matching the comparisons of TaggedPtr.
+ */
+template <typename T, size_t TopBits, size_t Align> struct hash<memory::TaggedPtr<T, TopBits, Align>> {
+    /**
+     * @brief Computes the hash of a tagged pointer.
+     * @param ptr The pointer to hash
+     * @return the hash of the untagged address
+     */
+    size_t operator()(const memory::TaggedPtr<T, TopBits, Align>& ptr) const noexcept { return hash<T*>{}(ptr.get()); }
+};
+
+/**
+ * @brief Hashes a TaggedUniquePtr by the address it owns.
+ * @details Equal to std::hash<T*> of the untagged address.
+ * @attention The tag does not take part, matching the comparisons of TaggedUniquePtr.
+ */
+template <typename T, typename Deleter, size_t TopBits> struct hash<memory::TaggedUniquePtr<T, Deleter, TopBits>> {
+    /**
+     * @brief Computes the hash of an owning tagged pointer.
+     * @param ptr The pointer to hash
+     * @return the hash of the untagged address
+     */
+    size_t operator()(const memory::TaggedUniquePtr<T, Deleter, TopBits>& ptr) const noexcept {
+        return hash<T*>{}(ptr.get());
+    }
+};
+
+} // namespace std

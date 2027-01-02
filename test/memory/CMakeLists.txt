@@ -1,6 +1,7 @@
 set(SOURCE_FILES
 	compressed_pair.cpp
 	tagged_ptr.cpp
+	tagged_ptr_hash.cpp
 )
 
 add_executable(memory_test ${SOURCE_FILES})
