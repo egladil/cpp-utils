@@ -1,4 +1,5 @@
 set(SOURCE_FILES
+	enum_map.cpp
 	enum_set.cpp
 )
 

@@ -1,4 +1,5 @@
 #include "enum_iterator.h"
+#include "enum_map.h"
 #include "enum_set.h"
 #include "test_enums.h"
 
@@ -127,3 +128,8 @@ static_assert(std::is_same_v<enums::EnumIterator<Color>::const_reference, Color>
 static_assert(std::is_same_v<enums::IterateEnum<Color>::underlying_type, int>);
 static_assert(std::is_same_v<enums::EnumSet<Color>::iterator::size_type, std::size_t>);
 static_assert(std::is_same_v<enums::EnumSet<Color>::iterator::const_reference, Color>);
+static_assert(std::is_same_v<enums::EnumMap<Color, int>::iterator::key_type, Color>);
+static_assert(std::is_same_v<enums::EnumMap<Color, int>::iterator::mapped_type, int>);
+static_assert(std::is_same_v<enums::EnumMap<Color, int>::iterator::size_type, std::size_t>);
+static_assert(
+    std::is_same_v<enums::EnumMap<Color, int>::const_iterator::const_reference, std::pair<const Color, const int&>>);
