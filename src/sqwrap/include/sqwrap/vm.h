@@ -7,9 +7,9 @@
 #include <fmt/format.h>
 #include <squirrel.h>
 
+#include "private_tag.h"
 #include "sqwrap/basic_types.h"
 #include "sqwrap/log.h"
-#include "sqwrap/private_tag.h"
 #include "sqwrap/table.h"
 #include "sqwrap/wrappers.h"
 
@@ -38,8 +38,20 @@ class Vm final {
     void init(const std::shared_ptr<Vm>& ptr);
 
   public:
-    Vm(detail::PrivateTag<Vm>, int64_t initialStackSize);
-    Vm(detail::PrivateTag<Vm>, HSQUIRRELVM vm);
+    /**
+     * @brief Opens a new Squirrel VM owned by this object.
+     * @details The tag restricts the constructor to Vm; use create().
+     * @param initialStackSize Initial stack size of the VM
+     */
+    Vm(util::PrivateTag<Vm>, int64_t initialStackSize);
+
+    /**
+     * @brief Wraps an existing Squirrel VM without owning it.
+     * @details The tag restricts the constructor to Vm; use get().
+     * @param vm The VM, without a foreign pointer set
+     * @attention The destructor does not close vm.
+     */
+    Vm(util::PrivateTag<Vm>, HSQUIRRELVM vm);
     ~Vm();
 
     static std::shared_ptr<Vm> create(int64_t initialStackSize = defaultStackSize);

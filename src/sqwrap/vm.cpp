@@ -109,11 +109,11 @@ void errorFunction(HSQUIRRELVM vm, const SQChar* format, ...) {
 }
 } // namespace
 
-sqwrap::Vm::Vm(detail::PrivateTag<Vm>, int64_t initialStackSize) : vm(sq_open(initialStackSize)), owner(true) {
+sqwrap::Vm::Vm(util::PrivateTag<Vm>, int64_t initialStackSize) : vm(sq_open(initialStackSize)), owner(true) {
     assert(vm != nullptr);
 }
 
-sqwrap::Vm::Vm(detail::PrivateTag<Vm>, HSQUIRRELVM vm) : vm(vm), owner(false) {
+sqwrap::Vm::Vm(util::PrivateTag<Vm>, HSQUIRRELVM vm) : vm(vm), owner(false) {
     assert(sq_getforeignptr(vm) == nullptr);
 }
 
@@ -158,7 +158,7 @@ void sqwrap::Vm::init(const std::shared_ptr<Vm>& ptr) {
 }
 
 std::shared_ptr<sqwrap::Vm> sqwrap::Vm::create(int64_t initialStackSize) {
-    std::shared_ptr<Vm> ptr = std::make_shared<Vm>(detail::PrivateTag<Vm>(), initialStackSize);
+    std::shared_ptr<Vm> ptr = std::make_shared<Vm>(util::PrivateTag<Vm>(), initialStackSize);
     ptr->init(ptr);
 
     SelfReference* foreign = new SelfReference(ptr);
@@ -176,7 +176,7 @@ std::shared_ptr<sqwrap::Vm> sqwrap::Vm::get(HSQUIRRELVM vm) {
         }
     }
 
-    std::shared_ptr<Vm> ptr = std::make_shared<Vm>(detail::PrivateTag<Vm>(), vm);
+    std::shared_ptr<Vm> ptr = std::make_shared<Vm>(util::PrivateTag<Vm>(), vm);
     ptr->init(ptr);
 
     return ptr;

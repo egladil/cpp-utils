@@ -2,14 +2,19 @@ set(SOURCE_FILES
 	headers.cpp
 	cached_lookup.cpp
 	for_each.cpp
+	private_tag.cpp
 	scoped_clear.cpp
 	scoped_restore.cpp
+	timer.cpp
 )
+
+find_package(Threads REQUIRED)
 
 add_executable(util_test ${SOURCE_FILES})
 
 target_link_libraries(util_test
   Catch2::Catch2WithMain
+  Threads::Threads
   util
 )
 

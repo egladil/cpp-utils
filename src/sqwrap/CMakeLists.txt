@@ -12,10 +12,8 @@ set(HEADER_FILES
 	include/sqwrap/function.h
 	include/sqwrap/function.inl
 	include/sqwrap/log.h
-	include/sqwrap/private_tag.h
 	include/sqwrap/slot_object.h
 	include/sqwrap/table.h
-	include/sqwrap/timer.h
 	include/sqwrap/traits.h
 	include/sqwrap/vm.h
 	include/sqwrap/vm.inl
@@ -29,6 +27,7 @@ target_include_directories(sqwrap PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include/")
 
 target_link_libraries(sqwrap PUBLIC
 	"string"
+	util
 	fmt::fmt
 	squirrel::squirrel_static
 	squirrel::sqstdlib_static

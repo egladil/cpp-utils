@@ -12,8 +12,8 @@
 #include "format_util.h"
 #include "null_terminated_string.h"
 #include "sqwrap/basic_types.h"
-#include "sqwrap/timer.h"
 #include "sqwrap/traits.h"
+#include "timer.h"
 
 namespace sqwrap {
 
@@ -162,7 +162,8 @@ struct DeadlockTimerData {
     std::chrono::milliseconds nextWarning = std::chrono::milliseconds(100);
 };
 
-using DeadlockTimer = detail::ScopedTimer<DeadlockTimerData>;
+/** @brief Timer of a script execution, holding when to warn about it next. */
+using DeadlockTimer = util::ScopedTimer<DeadlockTimerData>;
 
 class StackRestore final {
   private:

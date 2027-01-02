@@ -1,5 +1,6 @@
 set(SOURCE_FILES
 	sqwrap.cpp
+	util_move.cpp
 )
 
 add_executable(sqwrap_test ${SOURCE_FILES})
