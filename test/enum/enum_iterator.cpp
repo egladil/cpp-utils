@@ -1,4 +1,5 @@
 #include "enum_iterator.h"
+#include "enum_set.h"
 #include "test_enums.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -124,3 +125,5 @@ static_assert(std::is_same_v<enums::EnumIterator<Color>::underlying_type, int>);
 static_assert(std::is_same_v<enums::EnumIterator<Color>::size_type, std::size_t>);
 static_assert(std::is_same_v<enums::EnumIterator<Color>::const_reference, Color>);
 static_assert(std::is_same_v<enums::IterateEnum<Color>::underlying_type, int>);
+static_assert(std::is_same_v<enums::EnumSet<Color>::iterator::size_type, std::size_t>);
+static_assert(std::is_same_v<enums::EnumSet<Color>::iterator::const_reference, Color>);

@@ -2,6 +2,7 @@ set(SOURCE_FILES
 	headers.cpp
 	enum_iterator.cpp
 	enum_limits.cpp
+	enum_set.cpp
 )
 
 set(HEADER_FILES

@@ -1,5 +1,6 @@
 #include "enum_limits.h"
 #include "enum_iterator.h"
+#include "enum_set.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -88,6 +89,7 @@ TEST_CASE("An enum without enumerators has an empty range", "[enum]") {
     STATIC_REQUIRE(EnumLimits<None>::first == 0);
     STATIC_REQUIRE(EnumLimits<None>::end == 0);
     CHECK(enums::IterateEnum<None>().empty());
+    CHECK(enums::EnumSet<None>().empty());
 }
 
 TEST_CASE("Enumerators outside the magic_enum range are ignored unless the range is widened", "[enum]") {
