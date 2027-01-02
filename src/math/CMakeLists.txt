@@ -9,6 +9,8 @@ set(SOURCE_FILES
 
 set(HEADER_FILES
     gen/int128.h
+    include/concepts.h
+    include/functions.h
 )
 
 add_library(math ${SOURCE_FILES} ${HEADER_FILES})
