@@ -15,6 +15,8 @@ set(SOURCE_FILES
 	integer_types.cpp
 	random.cpp
 	sqrt.cpp
+	vector.cpp
+	vector_math.cpp
 )
 
 set(HEADER_FILES
@@ -28,6 +30,12 @@ target_link_libraries(math_test
 )
 
 set_target_properties(math_test PROPERTIES FOLDER Tests)
+
+# Aliasing bugs only show in optimised code, whatever the build type.
+add_executable(math_alias_test vector_alias.cpp)
+target_link_libraries(math_alias_test Catch2::Catch2WithMain math)
+target_compile_options(math_alias_test PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/O2,-O2>")
+set_target_properties(math_alias_test PROPERTIES FOLDER Tests)
 
 # The integer types behave differently with and without GNU extensions, so both dialects are built.
 add_executable(math_strict_test integer.cpp integer_types.cpp sqrt.cpp)
@@ -50,10 +58,11 @@ include(CTest)
 include(Catch)
 catch_discover_tests(math_strict_test TEST_SUFFIX " (strict)")
 catch_discover_tests(math_test)
+catch_discover_tests(math_alias_test)
 
 # if consteval replaces std::is_constant_evaluated from C++23.
 if("cxx_std_23" IN_LIST CMAKE_CXX_COMPILE_FEATURES)
-	add_executable(math_cxx23_test sqrt.cpp)
+	add_executable(math_cxx23_test sqrt.cpp vector.cpp vector_math.cpp)
 	target_compile_features(math_cxx23_test PRIVATE cxx_std_23)
 	target_link_libraries(math_cxx23_test Catch2::Catch2WithMain math)
 	set_target_properties(math_cxx23_test PROPERTIES FOLDER Tests)

@@ -14,6 +14,7 @@ set(HEADER_FILES
     include/functions.h
     include/integer.h
     include/random.h
+    include/vector.h
 )
 
 add_library(math ${SOURCE_FILES} ${HEADER_FILES})
