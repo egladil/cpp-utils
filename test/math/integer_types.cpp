@@ -1,6 +1,7 @@
 #include "integer_types.h"
 #include "concepts.h"
 #include "functions.h"
+#include "integer.h"
 
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -13,6 +14,8 @@
 // Catch2 cannot print all of these types, so every comparison is made to bool inside the checks.
 
 namespace {
+
+using math::ipow;
 
 /**
  * @brief Converts an int to T.
@@ -147,6 +150,72 @@ template <typename T, std::size_t... I> constexpr bool checkSqrtExhaustively(std
     return ok;
 }
 
+/**
+ * @brief Checks math::ipow at edge cases, powers of 3 and negative exponents.
+ * @return true if all results are right
+ */
+template <typename T> constexpr bool checkIpow() {
+    const T zero = make<T>(0);
+    const T one = make<T>(1);
+    const T two = make<T>(2);
+    const T largest = math::maxInteger<T>;
+    const int bits = magnitudeBits<T>();
+
+    bool ok = ipow(zero, zero) == one && ipow(zero, make<T>(5)) == zero && ipow(one, largest) == one;
+    ok = ok && ipow(largest, zero) == one && ipow(largest, one) == largest && ipow(lowest<T>(), one) == lowest<T>();
+    ok = ok && ipow(two, make<T>(bits - 1)) == static_cast<T>(one << (bits - 1));
+
+    T power = one;
+    int exponent = 0;
+    while (power <= static_cast<T>(largest / make<T>(3))) {
+        power = static_cast<T>(power * make<T>(3));
+        ++exponent;
+        ok = ok && ipow(make<T>(3), make<T>(exponent)) == power;
+    }
+
+    if constexpr (math::isSignedInteger<T>) {
+        const T minusOne = make<T>(-1);
+        ok = ok && ipow(make<T>(-2), make<T>(bits)) == lowest<T>();
+        ok = ok && ipow(make<T>(-3), make<T>(3)) == make<T>(-27);
+        ok = ok && ipow(minusOne, largest) == minusOne;
+        ok = ok && ipow(one, minusOne) == one && ipow(one, lowest<T>()) == one;
+        ok = ok && ipow(minusOne, minusOne) == minusOne && ipow(minusOne, make<T>(-2)) == one;
+        ok = ok && ipow(minusOne, lowest<T>()) == one;
+        ok = ok && ipow(two, minusOne) == zero && ipow(largest, lowest<T>()) == zero;
+        ok = ok && ipow(lowest<T>(), minusOne) == zero;
+    }
+    return ok;
+}
+
+/**
+ * @brief Checks math::ipow for every base of an 8-bit type.
+ * @details Every exponent whose result the type can hold, and every negative exponent.
+ * @return true if all results are right
+ */
+template <typename T> bool checkIpowExhaustively() {
+    const auto first = static_cast<std::int64_t>(lowest<T>());
+    const auto last = static_cast<std::int64_t>(math::maxInteger<T>);
+    for (std::int64_t base = first; base <= last; ++base) {
+        std::int64_t expected = 1;
+        for (std::int64_t exponent = 0; exponent <= last && expected >= first && expected <= last; ++exponent) {
+            if (!(ipow(static_cast<T>(base), static_cast<T>(exponent)) == static_cast<T>(expected))) {
+                return false;
+            }
+            expected *= base;
+        }
+        for (std::int64_t exponent = -1; exponent >= first; --exponent) {
+            if (base == 0) {
+                break;
+            }
+            const std::int64_t value = base == 1 ? 1 : base == -1 ? (exponent % 2 == 0 ? 1 : -1) : 0;
+            if (!(ipow(static_cast<T>(base), static_cast<T>(exponent)) == static_cast<T>(value))) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 TEMPLATE_LIST_TEST_CASE("integer traits", "[integer_types]", testtypes::All) {
@@ -177,6 +246,14 @@ TEMPLATE_LIST_TEST_CASE("sqrt of integer types", "[integer_types]", testtypes::A
         CHECK(checkSqrtRange<TestType>(0, values));
         STATIC_REQUIRE(
             checkSqrtExhaustively<TestType>(std::make_index_sequence<(1u << (8 * sizeof(TestType))) / 64>()));
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("ipow of integer types", "[integer_types]", testtypes::All) {
+    STATIC_REQUIRE(checkIpow<TestType>());
+    CHECK(checkIpow<TestType>());
+    if constexpr (sizeof(TestType) == 1) {
+        CHECK(checkIpowExhaustively<TestType>());
     }
 }
 

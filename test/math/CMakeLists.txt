@@ -10,6 +10,7 @@ endif()
 
 set(SOURCE_FILES
 	int128.cpp
+	integer.cpp
 	integer_types.cpp
 	sqrt.cpp
 )
@@ -27,7 +28,7 @@ target_link_libraries(math_test
 set_target_properties(math_test PROPERTIES FOLDER Tests)
 
 # The integer types behave differently with and without GNU extensions, so both dialects are built.
-add_executable(math_strict_test integer_types.cpp sqrt.cpp)
+add_executable(math_strict_test integer.cpp integer_types.cpp sqrt.cpp)
 target_link_libraries(math_strict_test Catch2::Catch2WithMain math)
 set_target_properties(math_strict_test PROPERTIES FOLDER Tests CXX_EXTENSIONS OFF)
 set_target_properties(math_test PROPERTIES CXX_EXTENSIONS ON)
