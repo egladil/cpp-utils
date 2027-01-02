@@ -9,6 +9,7 @@ else()
 endif()
 
 set(SOURCE_FILES
+	distance.cpp
 	int128.cpp
 	integer.cpp
 	integer_types.cpp

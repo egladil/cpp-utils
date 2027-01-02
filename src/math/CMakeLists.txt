@@ -10,6 +10,7 @@ set(SOURCE_FILES
 set(HEADER_FILES
     gen/int128.h
     include/concepts.h
+    include/distance.h
     include/functions.h
     include/integer.h
 )
