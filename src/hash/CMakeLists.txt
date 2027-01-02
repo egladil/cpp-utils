@@ -2,6 +2,7 @@
 set(HEADER_FILES
     include/fnv1a.h
 	include/murmur.h
+	include/xor_fold.h
 )
 
 add_library(hash INTERFACE)

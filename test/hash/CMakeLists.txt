@@ -1,6 +1,7 @@
 set(SOURCE_FILES
 	fnv1a.cpp
 	murmur.cpp
+	xor_fold.cpp
 )
 
 set(HEADER_FILES
