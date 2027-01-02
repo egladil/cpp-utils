@@ -4,6 +4,7 @@ set(HEADER_FILES
 	include/enum_iterator.h
 	include/enum_set.h
 	include/enum_map.h
+	include/enum_optional.h
 )
 
 add_library(enum INTERFACE)
