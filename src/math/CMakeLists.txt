@@ -13,6 +13,7 @@ set(HEADER_FILES
     include/distance.h
     include/functions.h
     include/integer.h
+    include/random.h
 )
 
 add_library(math ${SOURCE_FILES} ${HEADER_FILES})

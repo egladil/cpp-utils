@@ -13,6 +13,7 @@ set(SOURCE_FILES
 	int128.cpp
 	integer.cpp
 	integer_types.cpp
+	random.cpp
 	sqrt.cpp
 )
 
