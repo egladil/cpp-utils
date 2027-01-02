@@ -1,6 +1,7 @@
 
 set(HEADER_FILES
 	include/cached_lookup.h
+	include/for_each.h
 )
 
 add_library(util INTERFACE)
